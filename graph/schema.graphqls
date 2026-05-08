@@ -1,0 +1,124 @@
+type User {
+  id: ID!
+  name: String!
+  online: Boolean!
+  bio: Bio
+  profile: Profile
+}
+
+type Bio {
+  userId: ID!
+  user: User
+  music: String
+  food: String
+  hobbies: String
+  personality: String
+  gender: String
+  age: Int
+}
+
+type Profile {
+  userId: ID!
+  user: User
+  displayName: String
+  headline: String
+  aboutMe: String
+  profilePicture: String
+  city: String
+  latitude: Float
+  longitude: Float
+}
+
+type Chat {
+  id: ID!
+  user1Id: ID!
+  user2Id: ID!
+  createdAt: String!
+  unreadCount: Int!
+}
+
+type Message {
+  id: ID!
+  chatId: ID!
+  senderId: ID!
+  content: String!
+  createdAt: String!
+  isRead: Boolean!
+}
+
+type AuthPayload {
+  id: ID!
+  token: String!
+}
+
+type TypingEvent {
+  chatId: ID!
+  userId: ID!
+  isTyping: Boolean!
+}
+
+input BioInput {
+  music: String!
+  food: String!
+  hobbies: String!
+  personality: String!
+  gender: String!
+  age: Int!
+}
+
+input ProfileInput {
+  displayName: String!
+  aboutMe: String
+  profilePicture: String
+  city: String!
+}
+
+input PreferencesInput {
+  preferredMusic: String
+  preferredFood: String
+  preferredHobbies: String
+  preferredPersonality: String
+  preferredGender: String
+  preferredAgeRange: String
+  maxDistanceKM: Int
+}
+
+type Query {
+  user(id: ID!): User
+  bio(id: ID!): Bio
+  profile(id: ID!): Profile
+  me: User
+  myBio: Bio
+  myProfile: Profile
+  recommendations: [User!]!
+  connections: [User!]!
+  incomingConnectionRequests: [User!]!
+  chats: [Chat!]!
+  chatWithUser(userId: ID!): Chat!
+  chatMessages(chatId: ID!, limit: Int, offset: Int): [Message!]!
+  online(userId: ID!): Boolean!
+}
+
+type Mutation {
+  register(email: String!, password: String!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  logout: Boolean!
+  updateMyBio(input: BioInput!): Bio!
+  updateMyProfile(input: ProfileInput!): Profile!
+  updateMyLocation(latitude: Float!, longitude: Float!): Profile
+  updateMyPreferences(input: PreferencesInput!): Boolean!
+  removeMyProfilePicture: Boolean!
+  dismissRecommendation(id: ID!): Boolean!
+  sendConnectionRequest(id: ID!): Boolean!
+  acceptConnectionRequest(id: ID!): Boolean!
+  rejectConnectionRequest(id: ID!): Boolean!
+  disconnect(id: ID!): Boolean!
+  sendMessage(userId: ID!, content: String!): Message!
+  markChatRead(chatId: ID!): Boolean!
+  sendTyping(userId: ID!, isTyping: Boolean!): Boolean!
+}
+
+type Subscription {
+  messageReceived(chatId: ID!): Message!
+  typing(chatId: ID!): TypingEvent!
+}

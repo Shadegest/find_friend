@@ -1,0 +1,105 @@
+Users
+-----
+id (PK)
+email (unique)
+password_hash
+created_at
+
+
+Profiles
+--------
+user_id (PK, FK users)
+display_name
+about_me
+profile_picture_url
+city
+created_at
+updated_at
+
+
+Bios
+----
+user_id (PK, FK users)
+
+music
+food
+hobbies
+lifestyle
+personality
+
+
+Preferences
+-----------
+user_id (PK, FK users)
+
+preferred_music
+preferred_food
+preferred_hobbies
+preferred_lifestyle
+preferred_personality
+
+max_distance_km
+
+
+DismissedRecommendations
+------------------------
+user_id (FK users)
+dismissed_user_id (FK users)
+
+PK(user_id, dismissed_user_id)
+
+
+Connections
+-----------
+id (PK)
+
+requester_id (FK users)
+receiver_id (FK users)
+
+status
+
+PENDING
+ACCEPTED
+REJECTED
+
+created_at
+
+
+Chats
+-----
+id (PK)
+
+user1_id
+user2_id
+
+created_at
+
+
+Messages
+--------
+id (PK)
+
+chat_id (FK chats)
+
+sender_id (FK users)
+
+content
+
+created_at
+is_read
+
+
+
+
+
+Users 1---1 Profiles
+Users 1---1 Bios
+Users 1---1 Preferences
+
+Users 1---N Connections
+Users 1---N Messages
+
+Chats 1---N Messages
+
+Users N---N Users (через Connections)
+Users N---N Users (через DismissedRecommendations)
