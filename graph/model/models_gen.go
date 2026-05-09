@@ -47,6 +47,19 @@ type Message struct {
 type Mutation struct {
 }
 
+type PreferenceOption struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
+type PreferenceOptions struct {
+	Music       []*PreferenceOption `json:"music"`
+	Food        []*PreferenceOption `json:"food"`
+	Hobbies     []*PreferenceOption `json:"hobbies"`
+	Personality []*PreferenceOption `json:"personality"`
+	Gender      []*PreferenceOption `json:"gender"`
+}
+
 type PreferencesInput struct {
 	PreferredMusic       *string `json:"preferredMusic,omitempty"`
 	PreferredFood        *string `json:"preferredFood,omitempty"`

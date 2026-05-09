@@ -9,9 +9,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var names = []string{
-	"Alex", "Maria", "John", "Emma", "David",
-	"Olivia", "Daniel", "Sophia", "Lucas", "Anna",
+var maleNames = []string{
+	"Alex", "John", "David", "Daniel", "Lucas",
+	"Maksim", "Ivan", "Nikita", "Vladimir", "Sergey",
+	"Andrey", "Pavel", "Roman", "Dmitry", "Egor",
+}
+var femaleNames = []string{
+	"Maria", "Emma", "Olivia", "Sophia", "Anna",
+	"Elena", "Natalia", "Daria", "Irina", "Ekaterina",
+	"Polina", "Alina", "Victoria", "Ksenia", "Yulia",
 }
 
 var cities = []struct {
@@ -57,7 +63,7 @@ func Run(db *pgxpool.Pool) error {
 		return err
 	}
 
-	for i := 0; i < 100; i++ {
+	for i := 0; i < 10000; i++ {
 
 		tx, err := db.Begin(ctx)
 		if err != nil {
@@ -84,7 +90,13 @@ func Run(db *pgxpool.Pool) error {
 			return err
 		}
 
-		name := names[rand.Intn(len(names))]
+		gender := genders[rand.Intn(2)] // только male или female для корректного распределения
+		var name string
+		if gender == "male" {
+			name = maleNames[rand.Intn(len(maleNames))]
+		} else {
+			name = femaleNames[rand.Intn(len(femaleNames))]
+		}
 		city := cities[rand.Intn(len(cities))]
 
 		lat := city.Lat + (rand.Float64()-0.5)*0.1
@@ -92,7 +104,7 @@ func Run(db *pgxpool.Pool) error {
 
 		_, err = tx.Exec(ctx,
 			`INSERT INTO profiles (user_id,display_name,about_me,city,latitude,longitude)
-			 VALUES ($1,$2,$3,$4,$5,$6)`,
+				VALUES ($1,$2,$3,$4,$5,$6)`,
 			userID,
 			name,
 			aboutMe[rand.Intn(len(aboutMe))],
@@ -107,13 +119,13 @@ func Run(db *pgxpool.Pool) error {
 
 		_, err = tx.Exec(ctx,
 			`INSERT INTO bios (user_id,music,food,hobbies,personality,gender,age)
-			 VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+				VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 			userID,
 			music[rand.Intn(len(music))],
 			food[rand.Intn(len(food))],
 			hobbies[rand.Intn(len(hobbies))],
 			personality[rand.Intn(len(personality))],
-			genders[rand.Intn(len(genders))],
+			gender,
 			rand.Intn(20)+20,
 		)
 

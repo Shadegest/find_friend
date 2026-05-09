@@ -92,6 +92,19 @@ type ComplexityRoot struct {
 		UpdateMyProfile         func(childComplexity int, input model.ProfileInput) int
 	}
 
+	PreferenceOption struct {
+		Label func(childComplexity int) int
+		Value func(childComplexity int) int
+	}
+
+	PreferenceOptions struct {
+		Food        func(childComplexity int) int
+		Gender      func(childComplexity int) int
+		Hobbies     func(childComplexity int) int
+		Music       func(childComplexity int) int
+		Personality func(childComplexity int) int
+	}
+
 	Profile struct {
 		AboutMe        func(childComplexity int) int
 		City           func(childComplexity int) int
@@ -115,6 +128,7 @@ type ComplexityRoot struct {
 		MyBio                      func(childComplexity int) int
 		MyProfile                  func(childComplexity int) int
 		Online                     func(childComplexity int, userID string) int
+		PreferenceOptions          func(childComplexity int) int
 		Profile                    func(childComplexity int, id string) int
 		Recommendations            func(childComplexity int) int
 		User                       func(childComplexity int, id string) int
@@ -178,6 +192,7 @@ type QueryResolver interface {
 	ChatWithUser(ctx context.Context, userID string) (*model.Chat, error)
 	ChatMessages(ctx context.Context, chatID string, limit *int32, offset *int32) ([]*model.Message, error)
 	Online(ctx context.Context, userID string) (bool, error)
+	PreferenceOptions(ctx context.Context) (*model.PreferenceOptions, error)
 }
 type SubscriptionResolver interface {
 	MessageReceived(ctx context.Context, chatID string) (<-chan *model.Message, error)
@@ -500,6 +515,50 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Mutation.UpdateMyProfile(childComplexity, args["input"].(model.ProfileInput)), true
 
+	case "PreferenceOption.label":
+		if e.ComplexityRoot.PreferenceOption.Label == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOption.Label(childComplexity), true
+	case "PreferenceOption.value":
+		if e.ComplexityRoot.PreferenceOption.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOption.Value(childComplexity), true
+
+	case "PreferenceOptions.food":
+		if e.ComplexityRoot.PreferenceOptions.Food == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOptions.Food(childComplexity), true
+	case "PreferenceOptions.gender":
+		if e.ComplexityRoot.PreferenceOptions.Gender == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOptions.Gender(childComplexity), true
+	case "PreferenceOptions.hobbies":
+		if e.ComplexityRoot.PreferenceOptions.Hobbies == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOptions.Hobbies(childComplexity), true
+	case "PreferenceOptions.music":
+		if e.ComplexityRoot.PreferenceOptions.Music == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOptions.Music(childComplexity), true
+	case "PreferenceOptions.personality":
+		if e.ComplexityRoot.PreferenceOptions.Personality == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PreferenceOptions.Personality(childComplexity), true
+
 	case "Profile.aboutMe":
 		if e.ComplexityRoot.Profile.AboutMe == nil {
 			break
@@ -636,6 +695,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Online(childComplexity, args["userId"].(string)), true
+	case "Query.preferenceOptions":
+		if e.ComplexityRoot.Query.PreferenceOptions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.PreferenceOptions(childComplexity), true
 	case "Query.profile":
 		if e.ComplexityRoot.Query.Profile == nil {
 			break
@@ -2537,6 +2602,239 @@ func (ec *executionContext) fieldContext_Mutation_sendTyping(ctx context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _PreferenceOption_label(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOption_label,
+		func(ctx context.Context) (any, error) {
+			return obj.Label, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOption_label(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOption_value(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOption) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOption_value,
+		func(ctx context.Context) (any, error) {
+			return obj.Value, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOption_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOption",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOptions_music(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOptions) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOptions_music,
+		func(ctx context.Context) (any, error) {
+			return obj.Music, nil
+		},
+		nil,
+		ec.marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOptions_music(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOptions",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "label":
+				return ec.fieldContext_PreferenceOption_label(ctx, field)
+			case "value":
+				return ec.fieldContext_PreferenceOption_value(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOptions_food(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOptions) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOptions_food,
+		func(ctx context.Context) (any, error) {
+			return obj.Food, nil
+		},
+		nil,
+		ec.marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOptions_food(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOptions",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "label":
+				return ec.fieldContext_PreferenceOption_label(ctx, field)
+			case "value":
+				return ec.fieldContext_PreferenceOption_value(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOptions_hobbies(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOptions) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOptions_hobbies,
+		func(ctx context.Context) (any, error) {
+			return obj.Hobbies, nil
+		},
+		nil,
+		ec.marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOptions_hobbies(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOptions",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "label":
+				return ec.fieldContext_PreferenceOption_label(ctx, field)
+			case "value":
+				return ec.fieldContext_PreferenceOption_value(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOptions_personality(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOptions) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOptions_personality,
+		func(ctx context.Context) (any, error) {
+			return obj.Personality, nil
+		},
+		nil,
+		ec.marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOptions_personality(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOptions",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "label":
+				return ec.fieldContext_PreferenceOption_label(ctx, field)
+			case "value":
+				return ec.fieldContext_PreferenceOption_value(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _PreferenceOptions_gender(ctx context.Context, field graphql.CollectedField, obj *model.PreferenceOptions) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_PreferenceOptions_gender,
+		func(ctx context.Context) (any, error) {
+			return obj.Gender, nil
+		},
+		nil,
+		ec.marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_PreferenceOptions_gender(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PreferenceOptions",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "label":
+				return ec.fieldContext_PreferenceOption_label(ctx, field)
+			case "value":
+				return ec.fieldContext_PreferenceOption_value(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOption", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Profile_userId(ctx context.Context, field graphql.CollectedField, obj *model.Profile) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3429,6 +3727,47 @@ func (ec *executionContext) fieldContext_Query_online(ctx context.Context, field
 	if fc.Args, err = ec.field_Query_online_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_preferenceOptions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_preferenceOptions,
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().PreferenceOptions(ctx)
+		},
+		nil,
+		ec.marshalNPreferenceOptions2ᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptions,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_preferenceOptions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "music":
+				return ec.fieldContext_PreferenceOptions_music(ctx, field)
+			case "food":
+				return ec.fieldContext_PreferenceOptions_food(ctx, field)
+			case "hobbies":
+				return ec.fieldContext_PreferenceOptions_hobbies(ctx, field)
+			case "personality":
+				return ec.fieldContext_PreferenceOptions_personality(ctx, field)
+			case "gender":
+				return ec.fieldContext_PreferenceOptions_gender(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PreferenceOptions", field.Name)
+		},
 	}
 	return fc, nil
 }
@@ -5959,6 +6298,109 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 	return out
 }
 
+var preferenceOptionImplementors = []string{"PreferenceOption"}
+
+func (ec *executionContext) _PreferenceOption(ctx context.Context, sel ast.SelectionSet, obj *model.PreferenceOption) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, preferenceOptionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PreferenceOption")
+		case "label":
+			out.Values[i] = ec._PreferenceOption_label(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "value":
+			out.Values[i] = ec._PreferenceOption_value(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var preferenceOptionsImplementors = []string{"PreferenceOptions"}
+
+func (ec *executionContext) _PreferenceOptions(ctx context.Context, sel ast.SelectionSet, obj *model.PreferenceOptions) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, preferenceOptionsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PreferenceOptions")
+		case "music":
+			out.Values[i] = ec._PreferenceOptions_music(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "food":
+			out.Values[i] = ec._PreferenceOptions_food(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "hobbies":
+			out.Values[i] = ec._PreferenceOptions_hobbies(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "personality":
+			out.Values[i] = ec._PreferenceOptions_personality(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "gender":
+			out.Values[i] = ec._PreferenceOptions_gender(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var profileImplementors = []string{"Profile"}
 
 func (ec *executionContext) _Profile(ctx context.Context, sel ast.SelectionSet, obj *model.Profile) graphql.Marshaler {
@@ -6320,6 +6762,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_online(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "preferenceOptions":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_preferenceOptions(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -7070,6 +7534,46 @@ func (ec *executionContext) marshalNMessage2ᚖmatchᚑmeᚋbackendᚋgraphᚋmo
 		return graphql.Null
 	}
 	return ec._Message(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNPreferenceOption2ᚕᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.PreferenceOption) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNPreferenceOption2ᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOption(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNPreferenceOption2ᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOption(ctx context.Context, sel ast.SelectionSet, v *model.PreferenceOption) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._PreferenceOption(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNPreferenceOptions2matchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptions(ctx context.Context, sel ast.SelectionSet, v model.PreferenceOptions) graphql.Marshaler {
+	return ec._PreferenceOptions(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNPreferenceOptions2ᚖmatchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferenceOptions(ctx context.Context, sel ast.SelectionSet, v *model.PreferenceOptions) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._PreferenceOptions(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNPreferencesInput2matchᚑmeᚋbackendᚋgraphᚋmodelᚐPreferencesInput(ctx context.Context, v any) (model.PreferencesInput, error) {

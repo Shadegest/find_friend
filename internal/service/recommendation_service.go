@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"sort"
+	"strings"
 
 	"match-me/backend/internal/domain"
 	"match-me/backend/internal/repository"
@@ -177,6 +178,11 @@ func (s *RecommendationService) GetRecommendations(
 	return result, nil
 }
 
+// Helper function for case-insensitive string comparison
+func compareIgnoreCase(a, b string) bool {
+	return strings.ToLower(a) == strings.ToLower(b)
+}
+
 func scoreCandidate(
 	userBio *domain.Bio,
 	candidate *repository.Candidate,
@@ -187,6 +193,30 @@ func scoreCandidate(
 	score := 0
 	matchCount := 0
 
+	// ========== FILTERS (Hard requirements) ==========
+
+	// AGE FILTER - if preference is set, must match closely
+	if prefs != nil && prefs.PreferredAgeRange != nil && *prefs.PreferredAgeRange != "" {
+		// Check if age is within reasonable range (assuming age range like "25-35")
+		// For now we keep the existing behavior - within ±15 years
+		ageDiff := userBio.Age - candidate.Age
+		if ageDiff < 0 {
+			ageDiff = -ageDiff
+		}
+		if ageDiff > 15 {
+			return 0
+		}
+	}
+
+	// GENDER FILTER - if preference is set, must match
+	if prefs != nil && prefs.PreferredGender != nil && *prefs.PreferredGender != "" {
+		if !compareIgnoreCase(*prefs.PreferredGender, candidate.Gender) {
+			return 0
+		}
+		score += 5 // Small bonus for matching filter
+	}
+
+	// LOCATION FILTER - if user has location set, check proximity
 	hasLocation := userProfile != nil && userProfile.Latitude != nil && userProfile.Longitude != nil
 
 	if hasLocation {
@@ -211,47 +241,43 @@ func scoreCandidate(
 		}
 
 		score += proximityScore(distance, float64(maxDistance))
-	} else if userProfile != nil && userProfile.City != "" {
-		if candidate.City != userProfile.City {
-			return 0
+	}
+
+	// ========== BONUS SCORING (Optional preferences) ==========
+
+	// MUSIC - case-insensitive optional match
+	if prefs != nil && prefs.PreferredMusic != nil && *prefs.PreferredMusic != "" {
+		if compareIgnoreCase(*prefs.PreferredMusic, candidate.Music) {
+			score += 12
+			matchCount++
 		}
-
-		score += 20
 	}
 
-	// MUSIC
-	if prefs != nil && prefs.PreferredMusic != nil &&
-		*prefs.PreferredMusic == candidate.Music {
-
-		score += 10
-		matchCount++
+	// FOOD - case-insensitive optional match
+	if prefs != nil && prefs.PreferredFood != nil && *prefs.PreferredFood != "" {
+		if compareIgnoreCase(*prefs.PreferredFood, candidate.Food) {
+			score += 10
+			matchCount++
+		}
 	}
 
-	// FOOD
-	if prefs != nil && prefs.PreferredFood != nil &&
-		*prefs.PreferredFood == candidate.Food {
-
-		score += 8
-		matchCount++
+	// HOBBIES - case-insensitive optional match
+	if prefs != nil && prefs.PreferredHobbies != nil && *prefs.PreferredHobbies != "" {
+		if compareIgnoreCase(*prefs.PreferredHobbies, candidate.Hobbies) {
+			score += 15
+			matchCount++
+		}
 	}
 
-	// HOBBIES
-	if prefs != nil && prefs.PreferredHobbies != nil &&
-		*prefs.PreferredHobbies == candidate.Hobbies {
-
-		score += 15
-		matchCount++
+	// PERSONALITY - case-insensitive optional match
+	if prefs != nil && prefs.PreferredPersonality != nil && *prefs.PreferredPersonality != "" {
+		if compareIgnoreCase(*prefs.PreferredPersonality, candidate.Personality) {
+			score += 10
+			matchCount++
+		}
 	}
 
-	// PERSONALITY
-	if prefs != nil && prefs.PreferredPersonality != nil &&
-		*prefs.PreferredPersonality == candidate.Personality {
-
-		score += 8
-		matchCount++
-	}
-
-	// AGE compatibility
+	// AGE COMPATIBILITY BONUS (automatic, no preference needed)
 	ageDiff := userBio.Age - candidate.Age
 	if ageDiff < 0 {
 		ageDiff = -ageDiff
@@ -259,29 +285,20 @@ func scoreCandidate(
 
 	switch {
 	case ageDiff <= 2:
-		score += 10
+		score += 12
 	case ageDiff <= 5:
-		score += 6
-	case ageDiff <= 10:
-		score += 3
-	case ageDiff > 15:
-		return 0
-	}
-
-	// GENDER preference
-	if prefs != nil && prefs.PreferredGender != nil &&
-		*prefs.PreferredGender == candidate.Gender {
-
 		score += 8
+	case ageDiff <= 10:
+		score += 4
 	}
 
-	// synergy bonus
-	if matchCount >= 3 {
-		score += matchCount * 3
+	// SYNERGY BONUS - matches in multiple categories
+	if matchCount >= 2 {
+		score += matchCount * 4
 	}
 
-	// weak match filter
-	if score < 25 {
+	// Minimum score threshold
+	if score < 10 {
 		return 0
 	}
 

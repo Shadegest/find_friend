@@ -57,6 +57,19 @@ type TypingEvent {
   isTyping: Boolean!
 }
 
+type PreferenceOption {
+  label: String!
+  value: String!
+}
+
+type PreferenceOptions {
+  music: [PreferenceOption!]!
+  food: [PreferenceOption!]!
+  hobbies: [PreferenceOption!]!
+  personality: [PreferenceOption!]!
+  gender: [PreferenceOption!]!
+}
+
 input BioInput {
   music: String!
   food: String!
@@ -97,6 +110,7 @@ type Query {
   chatWithUser(userId: ID!): Chat!
   chatMessages(chatId: ID!, limit: Int, offset: Int): [Message!]!
   online(userId: ID!): Boolean!
+  preferenceOptions: PreferenceOptions!
 }
 
 type Mutation {
