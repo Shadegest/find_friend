@@ -193,8 +193,6 @@ func scoreCandidate(
 	score := 0
 	matchCount := 0
 
-	// ========== FILTERS (Hard requirements) ==========
-
 	// AGE FILTER - if preference is set, must match closely
 	if prefs != nil && prefs.PreferredAgeRange != nil && *prefs.PreferredAgeRange != "" {
 		// Check if age is within reasonable range (assuming age range like "25-35")

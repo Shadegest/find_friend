@@ -1,13 +1,21 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 
 	"match-me/backend/internal/middleware"
 	"match-me/backend/internal/service"
+)
+
+var googleOAuthService = service.NewGoogleOAuthService(
+	os.Getenv("GOOGLE_CLIENT_ID"),
+	os.Getenv("GOOGLE_CLIENT_SECRET"),
+	os.Getenv("GOOGLE_REDIRECT_URL"),
 )
 
 type AuthHandler struct {
@@ -105,4 +113,26 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func GoogleLoginHandler(w http.ResponseWriter, r *http.Request) {
+	state := "random"
+	url := googleOAuthService.GetAuthURL(state)
+	http.Redirect(w, r, url, http.StatusTemporaryRedirect)
+}
+
+func GoogleCallbackHandler(w http.ResponseWriter, r *http.Request) {
+	ctx := context.Background()
+	code := r.URL.Query().Get("code")
+	if code == "" {
+		http.Error(w, "Code not found", http.StatusBadRequest)
+		return
+	}
+	token, err := googleOAuthService.ExchangeCode(ctx, code)
+	if err != nil {
+		http.Error(w, "Failed to exchange code", http.StatusInternalServerError)
+		return
+	}
+	// TODO: получить userinfo по токену, создать/найти пользователя, выдать JWT
+	w.Write([]byte("Google OAuth success! Token: " + token.AccessToken))
 }

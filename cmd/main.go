@@ -98,6 +98,10 @@ func main() {
 	r.HandleFunc("/register", authHandler.Register).Methods(http.MethodPost, http.MethodOptions)
 	r.HandleFunc("/login", authHandler.Login).Methods(http.MethodPost, http.MethodOptions)
 
+	// Google OAuth
+	r.HandleFunc("/auth/google/login", handler.GoogleLoginHandler).Methods(http.MethodGet)
+	r.HandleFunc("/auth/google/callback", handler.GoogleCallbackHandler).Methods(http.MethodGet)
+
 	protected := r.PathPrefix("/").Subrouter()
 	protected.Use(middleware.RequireAuthMiddleware)
 
