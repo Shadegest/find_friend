@@ -128,11 +128,12 @@ func GoogleCallbackHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Code not found", http.StatusBadRequest)
 		return
 	}
-	token, err := googleOAuthService.ExchangeCode(ctx, code)
+	_, err := googleOAuthService.ExchangeCode(ctx, code)
 	if err != nil {
-		http.Error(w, "Failed to exchange code", http.StatusInternalServerError)
+		log.Printf("google exchange error: %v", err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	// TODO: получить userinfo по токену, создать/найти пользователя, выдать JWT
-	w.Write([]byte("Google OAuth success! Token: " + token.AccessToken))
+
+	w.Write([]byte("Google OAuth success!"))
 }

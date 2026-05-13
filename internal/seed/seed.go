@@ -90,7 +90,7 @@ func Run(db *pgxpool.Pool) error {
 			return err
 		}
 
-		gender := genders[rand.Intn(2)] // только male или female для корректного распределения
+		gender := genders[rand.Intn(2)]
 		var name string
 		if gender == "male" {
 			name = maleNames[rand.Intn(len(maleNames))]

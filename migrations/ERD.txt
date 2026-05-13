@@ -101,5 +101,5 @@ Users 1---N Messages
 
 Chats 1---N Messages
 
-Users N---N Users (через Connections)
-Users N---N Users (через DismissedRecommendations)
+Users N---N Users 
+Users N---N Users 

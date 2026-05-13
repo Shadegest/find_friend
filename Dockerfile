@@ -14,6 +14,8 @@ FROM debian:bookworm-slim
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y ca-certificates
+
 COPY --from=builder /app/server .
 COPY --from=builder /app/migrations ./migrations
 
